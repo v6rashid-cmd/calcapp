@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Glass Calculator</title>
+    <style>
+        /* --- CSS STYLING --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            --calc-bg: rgba(255, 255, 255, 0.7);
+            --text-color: #333;
+            --display-bg: rgba(255, 255, 255, 0.9);
+            --btn-bg: rgba(0, 0, 0, 0.05);
+            --btn-hover: rgba(0, 0, 0, 0.1);
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #1e1e2e, #11111b);
+            --calc-bg: rgba(255, 255, 255, 0.05);
+            --text-color: #ffffff;
+            --display-bg: rgba(0, 0, 0, 0.3);
+            --btn-bg: rgba(255, 255, 255, 0.1);
+            --btn-hover: rgba(255, 255, 255, 0.2);
+            --shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 380px;
+            background: var(--calc-bg);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .display {
+            background: var(--display-bg);
+            color: var(--text-color);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: right;
+            margin-bottom: 20px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            cursor: pointer;
+            font-size: 1.25rem;
+            border: none;
+            border-radius: 12px;
+            padding: 20px 0;
+            background: var(--btn-bg);
+            color: var(--text-color);
+            transition: 0.2s;
+        }
+
+        button:hover { background: var(--btn-hover); }
+        button:active { transform: scale(0.95); }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        #theme-switch {
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            border: 1px solid var(--text-color);
+            background: var(--btn-bg);
+            color: var(--text-color);
+        }
+
+        .btn-op { color: #89b4fa; font-weight: bold; }
+        .btn-equal { background: #89b4fa !important; color: white !important; }
+        .col-2 { grid-column: span 2; }
+        
+        #current-operand { font-size: 2.5rem; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+
+    <div class="theme-toggle">
+        <button id="theme-switch">🌙 Dark Mode</button>
+    </div>
+
+    <div class="calculator">
+        <div class="display">
+            <div id="previous-operand"></div>
+            <div id="current-operand">0</div>
+        </div>
+        <div class="buttons">
+            <button class="col-2 btn-clear" onclick="clearDisplay()">AC</button>
+            <button class="btn-util" onclick="deleteLast()">DEL</button>
+            <button class="btn-op" onclick="addToDisplay('÷')">÷</button>
+            
+            <button onclick="addToDisplay('7')">7</button>
+            <button onclick="addToDisplay('8')">8</button>
+            <button onclick="addToDisplay('9')">9</button>
+            <button class="btn-op" onclick="addToDisplay('×')">×</button>
+            
+            <button onclick="addToDisplay('4')">4</button>
+            <button onclick="addToDisplay('5')">5</button>
+            <button onclick="addToDisplay('6')">6</button>
+            <button class="btn-op" onclick="addToDisplay('+')">+</button>
+            
+            <button onclick="addToDisplay('1')">1</button>
+            <button onclick="addToDisplay('2')">2</button>
+            <button onclick="addToDisplay('3')">3</button>
+            <button class="btn-op" onclick="addToDisplay('-')">-</button>
+            
+            <button onclick="addToDisplay('.')">.</button>
+            <button onclick="addToDisplay('0')">0</button>
+            <button class="col-2 btn-equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const themeSwitch = document.getElementById('theme-switch');
+        const htmlElement = document.documentElement;
+
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', currentTheme);
+        updateButtonText(currentTheme);
+
+        themeSwitch.addEventListener('click', () => {
+            const newTheme = htmlElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateButtonText(newTheme);
+        });
+
+        function updateButtonText(theme) {
+            themeSwitch.innerText = theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode';
+        }
+    </script>
+
+    <script>
+        let display = document.getElementById('current-operand');
+
+        function addToDisplay(value) {
+            if (display.innerText === '0') {
+                display.innerText = value;
+            } else {
+                display.innerText += value;
+            }
+        }
+
+        function clearDisplay() {
+            display.innerText = '0';
+        }
+
+        function deleteLast() {
+            if (display.innerText.length > 1) {
+                display.innerText = display.innerText.slice(0, -1);
+            } else {
+                display.innerText = '0';
+            }
+        }
+
+        function calculate() {
+            try {
+                // Pehle symbols badlo (× ko * aur ÷ ko /) taake eval() samajh sake
+                let equation = display.innerText.replace(/×/g, '*').replace(/÷/g, '/');
+                display.innerText = eval(equation);
+            } catch (error) {
+                display.innerText = "Error";
+                setTimeout(() => clearDisplay(), 1500); // Error ke 1.5 sec baad reset
+            }
+        }
+    </script>
+</body>
+</html>
